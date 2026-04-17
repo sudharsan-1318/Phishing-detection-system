@@ -1,0 +1,13 @@
+server:
+  port: 8080
+
+openai:
+  api:
+    key: ${GROQ_API_KEY}
+  model: llama-3.3-70b-versatile
+
+spring:
+  application:
+    name: phishing-scanner
+  jackson:
+    default-property-inclusion: non_null

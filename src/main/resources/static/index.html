@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PhishGuard — URL Threat Scanner</title>
+    <link rel="stylesheet" href="css/index.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Background grid -->
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<div class="container">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" stroke="#00ff88" stroke-width="1.5" fill="none"/>
+                    <polygon points="20,8 32,15 32,25 20,32 8,25 8,15" stroke="#00ff88" stroke-width="0.8" fill="none" opacity="0.4"/>
+                    <circle cx="20" cy="20" r="4" fill="#00ff88"/>
+                    <line x1="20" y1="8" x2="20" y2="14" stroke="#00ff88" stroke-width="1"/>
+                    <line x1="20" y1="26" x2="20" y2="32" stroke="#00ff88" stroke-width="1"/>
+                    <line x1="8" y1="15" x2="13" y2="18" stroke="#00ff88" stroke-width="1"/>
+                    <line x1="27" y1="22" x2="32" y2="25" stroke="#00ff88" stroke-width="1"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-main">PHISHGUARD</span>
+                <span class="logo-sub">THREAT INTELLIGENCE v2.4</span>
+            </div>
+        </div>
+        <div class="status-bar">
+            <span class="status-dot"></span>
+            <span class="status-text">SYSTEM ONLINE</span>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-label">[ NEURAL THREAT DETECTION ENGINE ]</div>
+        <h1 class="hero-title">Scan URLs for<br/><em>Phishing Threats</em></h1>
+        <p class="hero-desc">AI-powered analysis detects domain spoofing, typosquatting,<br/>credential harvesting, and malicious redirects in real-time.</p>
+    </section>
+
+    <!-- Scanner -->
+    <section class="scanner-section">
+        <div class="scanner-card">
+            <div class="card-header">
+                <span class="card-label">TARGET URL</span>
+                <span class="card-counter" id="charCounter">0 / 2048</span>
+            </div>
+
+            <div class="input-wrapper">
+                <span class="input-prefix">https://</span>
+                <input
+                        type="text"
+                        id="urlInput"
+                        class="url-input"
+                        placeholder="enter domain or full URL to scan..."
+                        autocomplete="off"
+                        spellcheck="false"
+                />
+                <button class="scan-btn" id="scanBtn" onclick="scanUrl()">
+                    <span class="btn-text">SCAN</span>
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="input-hints">
+                <span onclick="fillExample('http://paypa1-secure-login.com/verify')">⚡ paypa1-secure-login.com</span>
+                <span onclick="fillExample('https://www.google.com')">⚡ google.com</span>
+                <span onclick="fillExample('https://secure-bank-update.xyz/login')">⚡ secure-bank-update.xyz</span>
+            </div>
+        </div>
+
+        <!-- Loader -->
+        <div class="loader-wrapper" id="loader">
+            <div class="radar">
+                <div class="radar-ring r1"></div>
+                <div class="radar-ring r2"></div>
+                <div class="radar-ring r3"></div>
+                <div class="radar-sweep"></div>
+                <div class="radar-dot"></div>
+            </div>
+            <div class="loader-text">
+                <span id="loaderMsg">INITIALIZING SCAN...</span>
+                <span class="loader-dots"><span>.</span><span>.</span><span>.</span></span>
+            </div>
+        </div>
+
+        <!-- Result -->
+        <div class="result-card" id="resultCard">
+            <div class="result-header">
+                <div class="result-verdict" id="resultVerdict">
+                    <div class="verdict-icon" id="verdictIcon"></div>
+                    <div class="verdict-text">
+                        <span class="verdict-label">THREAT LEVEL</span>
+                        <span class="verdict-value" id="verdictValue">—</span>
+                    </div>
+                </div>
+                <div class="result-score-wrapper">
+                    <svg class="score-ring" viewBox="0 0 80 80">
+                        <circle cx="40" cy="40" r="32" fill="none" stroke="#1a2a1a" stroke-width="6"/>
+                        <circle cx="40" cy="40" r="32" fill="none" stroke-width="6"
+                                stroke-dasharray="201" stroke-dashoffset="201"
+                                stroke-linecap="round" transform="rotate(-90 40 40)"
+                                id="scoreCircle" class="score-circle"/>
+                    </svg>
+                    <div class="score-center">
+                        <span class="score-num" id="scoreNum">0</span>
+                        <span class="score-pct">%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-url-row">
+                <span class="result-url-label">SCANNED:</span>
+                <span class="result-url-value" id="scannedUrl">—</span>
+            </div>
+
+            <div class="reasoning-block">
+                <div class="reasoning-label">[ AI ANALYSIS ]</div>
+                <p class="reasoning-text" id="reasoningText">—</p>
+            </div>
+
+            <div class="threat-indicators" id="threatIndicators"></div>
+
+            <button class="rescan-btn" onclick="resetScanner()">↩ SCAN ANOTHER URL</button>
+        </div>
+
+        <!-- Error -->
+        <div class="error-card" id="errorCard">
+            <div class="error-icon">⚠</div>
+            <div class="error-msg" id="errorMsg">An error occurred.</div>
+            <button class="rescan-btn" onclick="resetScanner()">↩ TRY AGAIN</button>
+        </div>
+
+    </section>
+
+    <!-- Stats -->
+    <section class="stats-section">
+        <div class="stat-item">
+            <span class="stat-num" id="totalScans">0</span>
+            <span class="stat-label">URLS SCANNED</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <span class="stat-num" id="threatsFound">0</span>
+            <span class="stat-label">THREATS DETECTED</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+            <span class="stat-num">AI</span>
+            <span class="stat-label">POWERED ENGINE</span>
+        </div>
+    </section>
+
+    <!-- History -->
+    <section class="history-section" id="historySection">
+        <div class="history-header">
+            <span class="history-title">[ SCAN HISTORY ]</span>
+            <button class="clear-btn" onclick="clearHistory()">CLEAR ALL</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+    </section>
+
+    <footer class="footer">
+        <span>PHISHGUARD © 2026 — AI THREAT INTELLIGENCE</span>
+        <span>POWERED BY GROQ LLAMA</span>
+    </footer>
+
+</div>
+
+<script src="js/index.js"></script>
+</body>
+</html>
