@@ -25,3 +25,6 @@ application-local.yml
 # OS
 .DS_Store
 Thumbs.db
+
+echo ".env" >> .gitignore
+echo ".idea/" >> .gitignore
