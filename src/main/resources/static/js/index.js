@@ -2,7 +2,7 @@
    PHISHGUARD — App Logic
    ============================================================ */
 
-const API_URL = 'http://localhost:8080/api/v1/scan';
+const API_URL = 'phishing-detector-production-3329.up.railway.app';
 
 // ── State ──────────────────────────────────────────────────
 let stats = { total: 0, threats: 0 };
